@@ -702,6 +702,51 @@
     });
   });
 
+  // === CANLI KAMERA TARAYICI ===
+  let liveStream = null;
+  function stopLiveCamera() {
+    if (liveStream) {
+      liveStream.getTracks().forEach((t) => t.stop());
+      liveStream = null;
+    }
+    $("cameraModal").classList.add("hidden");
+  }
+
+  $("btnOpenLiveCamera").addEventListener("click", async () => {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      $("inputCamera").click();
+      return;
+    }
+    try {
+      liveStream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: { ideal: "environment" }, width: { ideal: 1920 }, height: { ideal: 1080 } },
+        audio: false,
+      });
+      $("cameraVideo").srcObject = liveStream;
+      $("cameraModal").classList.remove("hidden");
+    } catch {
+      $("inputCamera").click();
+    }
+  });
+
+  $("btnCloseCamera").addEventListener("click", stopLiveCamera);
+
+  $("btnCaptureFrame").addEventListener("click", () => {
+    const video = $("cameraVideo");
+    if (!video.videoWidth) return;
+    const c = document.createElement("canvas");
+    c.width = video.videoWidth;
+    c.height = video.videoHeight;
+    c.getContext("2d").drawImage(video, 0, 0);
+    c.toBlob((blob) => {
+      if (!blob) return;
+      const file = new File([blob], `kamera-${Date.now()}.jpg`, { type: "image/jpeg" });
+      stopLiveCamera();
+      if (navigator.vibrate) navigator.vibrate(40);
+      handleFiles([file]);
+    }, "image/jpeg", 0.92);
+  });
+
   // === FOTOĞRAF YÜKLEME ===
   function handleFiles(files) {
     const arr = Array.from(files).filter((f) => f.type.startsWith("image/"));

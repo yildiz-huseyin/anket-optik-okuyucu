@@ -33,6 +33,7 @@ jobs:
           npm install
           npx cap add android
           npx cap sync android
+          sed -i 's/<application/<uses-permission android:name="android.permission.CAMERA" \/>\n    <application/' android/app/src/main/AndroidManifest.xml
 
       - name: Build Debug APK
         run: |
