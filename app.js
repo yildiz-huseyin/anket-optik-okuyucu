@@ -1468,6 +1468,8 @@
     const summaryGrid = $("summaryGrid");
     summaryGrid.innerHTML = "";
     const denom = Math.max(1, filtered.length);
+    const chartLabels = [];
+    const chartData = [];
     for (let i = 0; i < qCount; i++) {
       const counts = {};
       labels.forEach((l) => (counts[l] = 0));
@@ -1482,6 +1484,8 @@
           });
         }
       });
+      chartLabels.push(`${prefix}${i + 1}`);
+      chartData.push(Math.round(((denom - blanks) / denom) * 100));
 
       const card = document.createElement("div");
       card.className = "summary-card";
@@ -1496,6 +1500,27 @@
       }
       card.innerHTML = html;
       summaryGrid.appendChild(card);
+    }
+
+    // Chart.js interaktif grafik
+    if (typeof Chart !== "undefined" && $("resultsChart")) {
+      if (window._omrChart) window._omrChart.destroy();
+      window._omrChart = new Chart($("resultsChart").getContext("2d"), {
+        type: "bar",
+        data: {
+          labels: chartLabels,
+          datasets: [{
+            label: "Soru Yanıtlanma Oranı (%)",
+            data: chartData,
+            backgroundColor: "rgba(79, 70, 229, 0.78)",
+            borderRadius: 6,
+          }],
+        },
+        options: {
+          responsive: true,
+          scales: { y: { beginAtZero: true, max: 100 } },
+        },
+      });
     }
   }
 

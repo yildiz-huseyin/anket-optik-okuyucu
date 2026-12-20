@@ -8,6 +8,7 @@
   <meta name="theme-color" content="#2563eb" />
   <link rel="stylesheet" href="styles.css" />
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 </head>
 <body>
   <header class="app-header no-print">
@@ -337,6 +338,9 @@
         </div>
 
         <div id="resultsContent" class="hidden">
+          <div class="chart-box" style="margin-bottom:18px;padding:14px;border:1px solid var(--border);border-radius:12px;background:var(--card)">
+            <canvas id="resultsChart" height="110"></canvas>
+          </div>
           <div class="table-wrap">
             <table id="resultsTable"></table>
           </div>
