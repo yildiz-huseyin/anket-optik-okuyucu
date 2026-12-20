@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Anket Optik Okuyucu (Anonim)</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#2563eb" />
+  <link rel="stylesheet" href="styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+</head>
+<body>
+  <header class="app-header no-print">
+    <div class="brand">
+      <div class="brand-icon">◎</div>
+      <div>
+        <h1>Anket Optik Okuyucu</h1>
+        <p class="subtitle">Anonim • Telefon Fotoğrafı Uyumlu • Excel Çıktılı</p>
+      </div>
+    </div>
+    <nav class="tabs" role="tablist">
+      <button class="tab active" data-tab="builder" role="tab">1. Form Oluştur</button>
+      <button class="tab" data-tab="scanner" role="tab">2. Fotoğraf Oku</button>
+      <button class="tab" data-tab="results" role="tab">3. Sonuçlar & Excel <span id="badgeCount" class="badge">0</span></button>
+    </nav>
+  </header>
+
+  <main class="container">
+    <!-- ==================== TAB 1: FORM OLUŞTUR ==================== -->
+    <section id="tab-builder" class="tab-panel active">
+      <div class="grid-2">
+        <div class="card no-print">
+          <h2>Optik Form Ayarları</h2>
+          <p class="hint">Her türlü anonim anket veya test için kendi optik formunuzu oluşturun. Köşelerdeki 4 siyah kare sayesinde telefon fotoğrafları otomatik hizalanır.</p>
+
+          <div class="form-group">
+            <label for="appMode">Kullanım Modu</label>
+            <select id="appMode">
+              <option value="survey" selected>📋 Anket Modu (Anonim, Doğru Cevap Yok)</option>
+              <option value="test">📝 Test Modu (Cevap Anahtarlı, Doğru/Yanlış/Net)</option>
+            </select>
+          </div>
+
+          <div id="answerKeyBox" class="form-group hidden">
+            <label for="answerKeyInput">Cevap Anahtarı (Örn: A,B,C,D,E...)</label>
+            <input id="answerKeyInput" type="text" placeholder="Örn: A,B,C,D,A,E... (virgülle veya bitişik)" />
+            <p class="small">Test modunda her sorunun doğru şıkkını girin. Sonuçlarda Doğru/Yanlış/Net otomatik hesaplanır.</p>
+          </div>
+
+          <div class="form-group">
+            <label for="formTitle">Anket Başlığı</label>
+            <input id="formTitle" type="text" value="Müşteri Memnuniyet Anketi" />
+          </div>
+
+          <div class="form-group">
+            <label for="formSubtitle">Kısa Açıklama (İsteğe Bağlı)</label>
+            <input id="formSubtitle" type="text" value="Bu anket tamamen anonimdir. Lütfen uygun seçeneği koyu şekilde doldurunuz." />
+          </div>
+
+          <div class="row-2">
+            <div class="form-group">
+              <label for="questionCount">Soru Sayısı</label>
+              <input id="questionCount" type="number" min="1" max="60" value="15" />
+            </div>
+            <div class="form-group">
+              <label for="optionCount">Şık Sayısı</label>
+              <select id="optionCount">
+                <option value="2">2 Şık (E / H)</option>
+                <option value="3">3 Şık</option>
+                <option value="4">4 Şık</option>
+                <option value="5" selected>5 Şık</option>
+                <option value="6">6 Şık</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="row-2">
+            <div class="form-group">
+              <label for="optionStyle">Şık Etiketleri</label>
+              <select id="optionStyle">
+                <option value="letters" selected>A, B, C, D, E...</option>
+                <option value="numbers">1, 2, 3, 4, 5...</option>
+                <option value="likert">Likert (1-5)</option>
+                <option value="yesno">Evet / Hayır</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="columnsCount">Sütun Düzeni</label>
+              <select id="columnsCount">
+                <option value="1">1 Sütun</option>
+                <option value="2" selected>2 Sütun</option>
+                <option value="3">3 Sütun</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="row-2">
+            <div class="form-group">
+              <label for="paperSize">Kağıt Boyutu</label>
+              <select id="paperSize">
+                <option value="a4" selected>A4 Dikey (210×297 mm)</option>
+                <option value="a4_land">A4 Yatay (297×210 mm)</option>
+                <option value="a5">A5 Dikey (148×210 mm)</option>
+                <option value="letter">Letter (216×279 mm)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="questionPrefix">Soru Etiketi (Boş bırakılabilir)</label>
+              <input id="questionPrefix" type="text" value="S" placeholder="Boş bırakırsanız 1, 2..." />
+            </div>
+          </div>
+
+          <div class="card-inner">
+            <h3>Tasarım ve Görünüm</h3>
+            <div class="row-2">
+              <div class="form-group">
+                <label for="themeColor">Tema Rengi</label>
+                <div class="color-row">
+                  <input id="themeColor" type="color" value="#0f172a" />
+                  <select id="themePreset">
+                    <option value="#0f172a">Lacivert</option>
+                    <option value="#1e40af">Kraliyet Mavisi</option>
+                    <option value="#065f46">Zümrüt Yeşili</option>
+                    <option value="#7f1d1d">Bordo</option>
+                    <option value="#4c1d95">Mor</option>
+                    <option value="#18181b">Antrasit</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-group">
+                <label for="fontFamily">Yazı Tipi</label>
+                <select id="fontFamily">
+                  <option value="system-ui, -apple-system, sans-serif" selected>Modern (Sans)</option>
+                  <option value="Georgia, 'Times New Roman', serif">Klasik (Serif)</option>
+                  <option value="'Courier New', monospace">Teknik (Mono)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="row-2">
+              <div class="form-group">
+                <label for="bubbleShape">Baloncuk Şekli</label>
+                <select id="bubbleShape">
+                  <option value="circle" selected>Yuvarlak (Daire)</option>
+                  <option value="square">Yumuşak Kare</option>
+                  <option value="pill">Oval</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="headerAlign">Başlık Hizalama</label>
+                <select id="headerAlign">
+                  <option value="center" selected>Ortalanmış</option>
+                  <option value="left">Sola Yaslı</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="toggle-row">
+              <label><input id="showBorder" type="checkbox" checked /> Dış Çerçeve</label>
+              <label><input id="showZebra" type="checkbox" checked /> Satır Gölgesi</label>
+              <label><input id="showColLines" type="checkbox" checked /> Sütun Çizgisi</label>
+              <label><input id="showNotice" type="checkbox" checked /> Uyarı Şeridi</label>
+            </div>
+
+            <div class="form-group" style="margin-top:10px">
+              <label for="footerText">Alt Bilgi Notu</label>
+              <input id="footerText" type="text" value="Anonim Optik Anket Formu" />
+            </div>
+
+            <div class="form-group">
+              <label>Kurum / Anket Logosu (İsteğe Bağlı)</label>
+              <div class="actions" style="margin-top:4px">
+                <label class="btn btn-ghost file-label" style="padding:6px 10px;font-size:12px">
+                  🖼️ Logo Seç
+                  <input id="inputLogo" type="file" accept="image/*" hidden />
+                </label>
+                <button id="btnRemoveLogo" class="btn btn-ghost" style="padding:6px 10px;font-size:12px" type="button">Logoyu Kaldır</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card-inner">
+            <div class="card-header-inline">
+              <h3>Demografik / Detaylı Bilgi (Anonim)</h3>
+              <button id="btnAddDemo" class="btn btn-ghost" style="padding:5px 10px;font-size:12px" type="button">+ Alan Ekle</button>
+            </div>
+            <p class="small" style="margin-bottom:10px">Ad-soyad olmadan cinsiyet, yaş, eğitim gibi optik alanlar ekleyin veya düzenleyin.</p>
+            <div id="demoList" class="demo-list"></div>
+          </div>
+
+          <div class="actions">
+            <button id="btnPrintForm" class="btn btn-primary">🖨️ Yazdır / PDF Kaydet</button>
+            <button id="btnDownloadPng" class="btn btn-secondary">🖼️ Yüksek Kalite PNG (2x HD)</button>
+          </div>
+          <div class="actions secondary-actions">
+            <button id="btnExportTemplate" class="btn btn-ghost">💾 Şablonu Kaydet (.json)</button>
+            <label class="btn btn-ghost file-label">
+              📂 Şablon Yükle
+              <input id="inputImportTemplate" type="file" accept=".json" hidden />
+            </label>
+          </div>
+        </div>
+
+        <div class="card preview-card">
+          <div class="card-header-inline no-print">
+            <h2>Canlı Form Önizleme (<span id="paperBadge">A4</span>)</h2>
+            <div class="preview-tools">
+              <button id="btnToggleDrag" class="btn btn-ghost" style="padding:5px 10px;font-size:12px" type="button">✋ Elle Yerleştir: Kapalı</button>
+              <button id="btnCenterBlocks" class="btn btn-ghost" style="padding:5px 10px;font-size:12px" type="button">⬌ Yatay Ortala</button>
+              <button id="btnResetLayout" class="btn btn-ghost" style="padding:5px 10px;font-size:12px" type="button">↺ Sıfırla</button>
+              <span class="pill">Anonim</span>
+            </div>
+          </div>
+          <p id="dragHint" class="small hidden no-print" style="margin:0 0 8px;color:#2563eb;font-weight:600">
+            Açık: Başlık, Bilgi Alanı veya Sorular bloğunu fareyle sürükleyip istediğiniz yere bırakabilirsiniz.
+          </p>
+          <div class="canvas-wrap">
+            <canvas id="formPreviewCanvas" width="794" height="1123"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: FOTOĞRAF OKU ==================== -->
+    <section id="tab-scanner" class="tab-panel">
+      <div class="grid-2 scanner-grid">
+        <div class="card">
+          <h2>1. Fotoğraf Yükle</h2>
+          <p class="hint">Telefondan çektiğiniz tek bir fotoğrafı veya birden fazla anket fotoğrafını aynı anda seçebilirsiniz.</p>
+
+          <div class="upload-zone" id="uploadZone">
+            <div class="upload-icon">📷</div>
+            <p><strong>Fotoğraf seçmek için tıklayın</strong> veya buraya sürükleyin</p>
+            <p class="small">JPG, PNG, WEBP desteklenir. 4 köşedeki siyah kareler net görünmelidir.</p>
+            <div class="upload-buttons">
+              <label class="btn btn-primary file-label">
+                📁 Fotoğraf Seç (Çoklu)
+                <input id="inputPhotos" type="file" accept="image/*" multiple hidden />
+              </label>
+              <label class="btn btn-secondary file-label">
+                📸 Kamera ile Çek
+                <input id="inputCamera" type="file" accept="image/*" capture="environment" hidden />
+              </label>
+            </div>
+          </div>
+
+          <div class="form-group sensitivity-box">
+            <label for="thresholdSlider">
+              Doluluk Hassasiyeti: <strong id="thresholdVal">0.34</strong>
+            </label>
+            <input id="thresholdSlider" type="range" min="0.15" max="0.65" step="0.01" value="0.34" />
+            <p class="small">Boş şıklar işaretli çıkıyorsa sağa, silik işaretlemeler kaçıyorsa sola kaydırın.</p>
+          </div>
+
+          <div id="photoQueueWrap" class="queue-wrap hidden">
+            <div class="card-header-inline" style="margin-bottom:6px">
+              <h3 style="margin:0">Yüklenen Fotoğraflar (<span id="queueCount">0</span>)</h3>
+              <button id="btnBatchProcess" class="btn btn-primary" style="padding:5px 10px;font-size:12px" type="button">⚡ Tümünü Oku & Kaydet</button>
+            </div>
+            <div id="photoQueue" class="photo-queue"></div>
+          </div>
+
+          <div class="card-inner">
+            <h3>Köşe Düzeltme (Opsiyonel)</h3>
+            <p class="small">Otomatik hizalama şaşarsa soldaki fotoğraf üzerindeki <strong>4 renkli köşe noktasını</strong> sürükleyip siyah karelerin merkezine bırakın.</p>
+            <div class="actions">
+              <button id="btnAutoDetect" class="btn btn-ghost" disabled>🎯 Köşeleri Otomatik Bul</button>
+              <button id="btnReprocess" class="btn btn-secondary" disabled>🔄 Tekrar Oku</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header-inline">
+            <h2>2. Hizalama ve Kontrol</h2>
+            <span id="scanStatus" class="pill">Fotoğraf bekleniyor</span>
+          </div>
+
+          <div class="view-switch">
+            <button id="btnViewOriginal" class="chip active">Orijinal & Köşeler</button>
+            <button id="btnViewWarped" class="chip">Okunan Optik</button>
+          </div>
+
+          <div class="canvas-wrap scanner-canvas-wrap">
+            <canvas id="originalCanvas" width="700" height="520"></canvas>
+            <canvas id="warpedCanvas" class="hidden" width="794" height="1123"></canvas>
+          </div>
+
+          <div id="reviewPanel" class="review-panel hidden">
+            <div class="review-header">
+              <h3>Okunan Cevaplar (Düzenlemek için şıkka tıklayın)</h3>
+              <button id="btnSaveScan" class="btn btn-primary">✅ Sonuçlara Ekle</button>
+            </div>
+            <div class="legend">
+              <span><i class="dot dot-ok"></i> İşaretli</span>
+              <span><i class="dot dot-blank"></i> Boş</span>
+              <span><i class="dot dot-multi"></i> Çoklu İşaret</span>
+              <span id="scanQualityInfo" style="margin-left:auto;font-weight:600;color:#0f172a"></span>
+            </div>
+            <div id="reviewGrid" class="review-grid"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: SONUÇLAR & EXCEL ==================== -->
+    <section id="tab-results" class="tab-panel">
+      <div class="card">
+        <div class="results-header">
+          <div>
+            <h2>Anonim Anket Sonuçları</h2>
+            <p class="hint">Toplam <strong id="totalFormsCount">0</strong> adet anket kaydedildi. İsim veya kişisel veri tutulmaz.</p>
+          </div>
+          <div class="actions">
+            <button id="btnExportExcel" class="btn btn-primary">📊 Excel (.xlsx) İndir</button>
+            <button id="btnExportCsv" class="btn btn-secondary">📄 CSV İndir</button>
+            <button id="btnExportResultsJson" class="btn btn-ghost">💾 Yedek Al (.json)</button>
+            <label class="btn btn-ghost file-label">
+              📂 Yedek Yükle
+              <input id="inputImportResultsJson" type="file" accept=".json" hidden />
+            </label>
+            <button id="btnClearResults" class="btn btn-danger">🗑️ Tümünü Temizle</button>
+          </div>
+        </div>
+
+        <div id="filterBar" class="filter-bar hidden">
+          <span style="font-weight:600;font-size:13px">🔍 Filtrele:</span>
+          <select id="filterField"><option value="">Tümü (Filtre Yok)</option></select>
+          <select id="filterValue" class="hidden"><option value="">Değer seçin</option></select>
+          <span id="filterCountInfo" class="small" style="margin:0"></span>
+        </div>
+
+        <div id="emptyResults" class="empty-state">
+          <p>Henüz okunmuş anket yok. <strong>"2. Fotoğraf Oku"</strong> sekmesinden anket fotoğraflarını yükleyip sonuçlara ekleyebilirsiniz.</p>
+        </div>
+
+        <div id="resultsContent" class="hidden">
+          <div class="table-wrap">
+            <table id="resultsTable"></table>
+          </div>
+
+          <h3 class="summary-title">Soru Bazlı Özet Dağılım</h3>
+          <div id="summaryGrid" class="summary-grid"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+{
+  "appId": "com.anket.optikokuyucu",
+  "appName": "Optik Okuyucu",
+  "webDir": "www",
+  "bundledWebRuntime": false
+}

@@ -1,0 +1,9 @@
+{
+  "name": "Anket & Test Optik Okuyucu",
+  "short_name": "Optik Okuyucu",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#2563eb",
+  "description": "Anonim anket ve testler için telefon kamerası uyumlu optik form oluşturucu ve okuyucu."
+}
