@@ -702,9 +702,23 @@
     });
   });
 
+  // === KOYU TEMA & FLAŞ ===
+  if (localStorage.getItem("anket_dark_mode") === "1") {
+    document.body.classList.add("dark");
+    $("btnThemeToggle").textContent = "☀️";
+  }
+  $("btnThemeToggle").addEventListener("click", () => {
+    const isDark = document.body.classList.toggle("dark");
+    $("btnThemeToggle").textContent = isDark ? "☀️" : "🌙";
+    localStorage.setItem("anket_dark_mode", isDark ? "1" : "0");
+  });
+
   // === CANLI KAMERA TARAYICI ===
   let liveStream = null;
+  let torchOn = false;
   function stopLiveCamera() {
+    torchOn = false;
+    $("btnToggleTorch").classList.add("hidden");
     if (liveStream) {
       liveStream.getTracks().forEach((t) => t.stop());
       liveStream = null;
@@ -724,9 +738,24 @@
       });
       $("cameraVideo").srcObject = liveStream;
       $("cameraModal").classList.remove("hidden");
+      const track = liveStream.getVideoTracks()[0];
+      if (track && track.getCapabilities && track.getCapabilities().torch) {
+        $("btnToggleTorch").classList.remove("hidden");
+      }
     } catch {
       $("inputCamera").click();
     }
+  });
+
+  $("btnToggleTorch").addEventListener("click", async () => {
+    if (!liveStream) return;
+    const track = liveStream.getVideoTracks()[0];
+    if (!track) return;
+    torchOn = !torchOn;
+    try {
+      await track.applyConstraints({ advanced: [{ torch: torchOn }] });
+      $("btnToggleTorch").textContent = torchOn ? "🔦 Flaş: Açık" : "🔦 Flaş";
+    } catch {}
   });
 
   $("btnCloseCamera").addEventListener("click", stopLiveCamera);
